@@ -80,6 +80,7 @@ constexpr DWORD W_Spare = 0x830;
 constexpr DWORD A_Flags64 = 0x64;               // bit 0x100000: player pawn
 constexpr DWORD A_Flags68 = 0x68;               // word bit 0x4000: reload without reserve (NPCs)
 constexpr DWORD A_Level = 0x130;                // actor -> LevelInfo
+constexpr DWORD LI_TimeSeconds = 0x688;         // float, level time (the same on both co-op PCs)
 
 struct Sig {
     DWORD va;
@@ -235,8 +236,29 @@ BYTE* LevelOf(BYTE* w) {
     return owner ? PTR(owner, A_Level) : nullptr;
 }
 
+// Pouches never outlive a map load, a checkpoint load (level time going back) or a change of networked
+// session: a pouch left from before would exist on one co-op PC only. Checked before every pouch read or
+// write; whichever call sees the change first clears them, before any use, so both PCs end up the same.
+scc::LevelWatch g_pouchLevel;
+bool g_pouchNet = false;
+
+void CheckPouchEpoch(BYTE* w) {
+    BYTE* level = LevelOf(w);
+    if (!level) return;
+    bool net = Networked();
+    bool changed = g_pouchLevel.Changed(level, *reinterpret_cast<float*>(level + LI_TimeSeconds));
+    if (net != g_pouchNet) changed = true;
+    g_pouchNet = net;
+    if (!changed) return;
+    bool any = false;
+    for (const Pouch& p : g_pouches) any = any || p.weapon;
+    if (any && g_cfg.log) Log("New map, checkpoint load or session change: magazine pouches cleared");
+    ClearPouches();
+}
+
 // Read-only lookup: the pouch of this weapon, or null (none yet, or the mode changed since).
 Pouch* FindPouch(BYTE* w) {
+    CheckPouchEpoch(w);
     if (g_pouchMode != g_cfg.mode) return nullptr;
     BYTE* level = LevelOf(w);
     for (Pouch& p : g_pouches)
@@ -250,6 +272,7 @@ bool InSync(const Pouch& p, int spare, int cap) { return p.spare == spare && p.c
 // The pouch of this weapon, synced with the weapon's current reserve and capacity. Only called from the
 // reload-finished handler (simulation), never from CanReload.
 Pouch& PouchFor(BYTE* w, int spare, int cap) {
+    CheckPouchEpoch(w);
     if (g_pouchMode != g_cfg.mode) {
         ClearPouches();
         g_pouchMode = g_cfg.mode;
@@ -490,6 +513,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         Log("Unsupported game build; nothing was changed");
         return TRUE;
     }
+    if (!scc::InstallLevelGen()) Log("Map load counter not hooked; pouches reset on LevelInfo or level time only");
     Log("Hooks installed (ReloadAmount %08lX, CanReload %08lX)", FN_ReloadAmount, FN_CanReload);
     return TRUE;
 }
