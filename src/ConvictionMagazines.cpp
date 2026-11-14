@@ -26,7 +26,7 @@
 // Shotguns override +0x6E8 with 0x54336D (one shell per reload step); they load shells one at a
 // time already and are left alone. Weapons with unlimited ammo are left alone too: with the retail
 // weapontuning.ini every pistol is unlimited, so this only affects pistols when update\weapontuning.ini
-// (Fusion Fix) sets m_bUnlimitedAmmo=false.
+// sets m_bUnlimitedAmmo=false.
 //
 // Both functions are replaced with a jump to a C copy. The copies run the retail logic for everything
 // except a player-owned magazine weapon. ReloadAmount only uses the new rules when it is called from
