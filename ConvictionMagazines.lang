@@ -13,7 +13,6 @@ da=ÆGTE MAGASINER
 ru=РЕАЛЬНЫЕ МАГАЗИНЫ
 uk=СПРАВЖНІ МАГАЗИНИ
 zh=真实弹匣
-ar=مخازن واقعية
 
 en=Reloading drops the old magazine instead of keeping its rounds.
 fr=Recharger jette l'ancien chargeur au lieu de garder ses balles.
@@ -27,7 +26,6 @@ da=Genladning smider det gamle magasin i stedet for at beholde dets patroner.
 ru=При перезарядке старый магазин сбрасывается вместе с патронами.
 uk=Під час перезаряджання старий магазин скидається разом із набоями.
 zh=换弹时丢弃旧弹匣，而不保留其中的子弹。
-ar=إعادة التلقيم تسقط المخزن القديم بدل الاحتفاظ بطلقاته.
 
 en=RELOADING
 fr=RECHARGEMENT
@@ -41,7 +39,6 @@ da=GENLADNING
 ru=ПЕРЕЗАРЯДКА
 uk=ПЕРЕЗАРЯДЖАННЯ
 zh=换弹
-ar=إعادة التلقيم
 
 en=DROP OLD MAGAZINE
 fr=JETER L'ANCIEN CHARGEUR
@@ -55,7 +52,6 @@ da=SMID GAMMELT MAGASIN
 ru=СБРОС СТАРОГО МАГАЗИНА
 uk=СКИДАТИ СТАРИЙ МАГАЗИН
 zh=丢弃旧弹匣
-ar=إسقاط المخزن القديم
 
 en=KEEP PART-FULL MAGAZINES
 fr=GARDER LES CHARGEURS ENTAMÉS
@@ -69,7 +65,6 @@ da=BEHOLD HALVFULDE MAGASINER
 ru=ХРАНИТЬ НЕПОЛНЫЕ МАГАЗИНЫ
 uk=ЗБЕРІГАТИ НЕПОВНІ МАГАЗИНИ
 zh=保留未满弹匣
-ar=الاحتفاظ بالمخازن الناقصة
 
 en=NORMAL GAME
 fr=JEU NORMAL
@@ -83,7 +78,6 @@ da=NORMALT SPIL
 ru=КАК В ИГРЕ
 uk=ЯК У ГРІ
 zh=原版游戏
-ar=اللعبة الأصلية
 
 en=DROP: rounds left in the old magazine are lost. KEEP: it goes back in your pouch part-full.
 fr=JETER : les balles restées dans l'ancien chargeur sont perdues. GARDER : il retourne entamé dans votre poche.
@@ -97,7 +91,6 @@ da=SMID: patroner tilbage i det gamle magasin går tabt. BEHOLD: det kommer halv
 ru=СБРОС: оставшиеся в магазине патроны теряются. ХРАНИТЬ: неполный магазин уходит обратно в подсумок.
 uk=СКИДАТИ: набої в старому магазині втрачаються. ЗБЕРІГАТИ: він повертається в підсумок неповним.
 zh=丢弃：旧弹匣中剩余的子弹作废。保留：未满的弹匣放回弹袋。
-ar=الإسقاط: تضيع الطلقات المتبقية في المخزن القديم. الاحتفاظ: يعود المخزن إلى جعبتك ناقصا.
 
 en=BLOCK WASTEFUL RELOADS
 fr=BLOQUER LES RECHARGES INUTILES
@@ -111,7 +104,6 @@ da=BLOKÉR UNØDIGE GENLADNINGER
 ru=БЕЗ ЛИШНИХ ПЕРЕЗАРЯДОК
 uk=БЕЗ МАРНИХ ПЕРЕЗАРЯДЖАНЬ
 zh=阻止无效换弹
-ar=منع التلقيم غير المجدي
 
 en=A reload that wouldn't give you more rounds doesn't start.
 fr=Un rechargement qui ne vous donnerait pas plus de balles ne démarre pas.
@@ -125,7 +117,6 @@ da=En genladning, der ikke ville give dig flere patroner, starter ikke.
 ru=Перезарядка, которая не добавит патронов, не начинается.
 uk=Перезаряджання, яке не дасть більше набоїв, не починається.
 zh=不会增加子弹的换弹不会开始。
-ar=لا تبدأ إعادة التلقيم إن لم تمنحك طلقات أكثر.
 
 en=USE IN CO-OP
 fr=UTILISER EN COOP
@@ -139,7 +130,6 @@ da=BRUG I CO-OP
 ru=В КООПЕРАТИВЕ
 uk=У КООПЕРАТИВІ
 zh=合作中启用
-ar=تفعيل في التعاوني
 
 en=Use online too. Both players need the mod.
 fr=Actif aussi en ligne. Les deux joueurs doivent avoir le mod.
@@ -153,4 +143,3 @@ da=Også online. Begge spillere skal have modden.
 ru=Работает и по сети. Мод нужен обоим игрокам.
 uk=Працює і в онлайн-грі. Мод потрібен обом гравцям.
 zh=联机时也生效。双方都需安装此模组。
-ar=يعمل عبر الإنترنت أيضا. يحتاج كلا اللاعبين إلى التعديل.
