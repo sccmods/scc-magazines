@@ -1,4 +1,5 @@
-// ConvictionMagazines - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe 1.04).
+// ConvictionMagazines - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe:
+// retail 1.04 and the Ubisoft Connect 2015 build; any other build is left alone).
 //
 // Real magazines for the player's guns. In the retail game a reload only takes (capacity - rounds in
 // the gun) from the reserve, so the rounds left in the old magazine are never lost: in effect they go
@@ -14,7 +15,8 @@
 // A reload that would not give you more rounds than are already in the gun is refused (no animation),
 // so a mistaken tap of the reload key never throws ammo away.
 //
-// How the game reloads (all thiscall, ecx = the weapon; ABasicWeapon vtable slots):
+// How the game reloads (all thiscall, ecx = the weapon; ABasicWeapon vtable slots; retail 1.04 addresses,
+// the Ubisoft Connect ones are in the table below):
 //   +0x6E4 0x53F198  reload finished: if CanReload, magazine (+0x82C) += ReloadAmount()
 //   +0x6E8 0x53E4E8  ReloadAmount: need = Capacity() - magazine; for a player-owned weapon (owner
 //                    +0x7C, actor +0x64 bit 0x100000) that is not unlimited, need is taken from the
@@ -38,7 +40,8 @@
 // the reload-finished handler, which runs in the simulation on both PCs; CanReload (also asked by the
 // HUD) only reads them. Its own INI watcher is off while networked.
 //
-// Every address is checked against its expected bytes first; on any mismatch nothing is patched.
+// Every address is checked against its expected bytes first; on any mismatch (or an unknown game build)
+// nothing is patched.
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -62,17 +65,18 @@ using scc::CheckBytes;
 namespace {
 
 // ---------------------------------------------------------------------------------------------
-// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR)
+// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR): scc::VA(retail 1.04, Ubisoft
+// Connect 2015), 0 on any other build (Install refuses it).
 // ---------------------------------------------------------------------------------------------
-constexpr DWORD FN_ReloadAmount = 0x0053E4E8;   // ABasicWeapon vtable +0x6E8
-constexpr DWORD FN_CanReload = 0x0053E55B;      // ABasicWeapon vtable +0x6F0
-constexpr DWORD FN_Capacity = 0x0053D98D;
-constexpr DWORD FN_Unlimited = 0x0053CEBF;
-constexpr DWORD RET_ReloadDone = 0x0053F1B7;    // after `call [eax+0x6E8]` in 0x53F198
-constexpr DWORD VT_BasicWeapon = 0x00FAD7FC;
+const DWORD FN_ReloadAmount = scc::VA(0x0053E4E8, 0x0053EC17);   // ABasicWeapon vtable +0x6E8
+const DWORD FN_CanReload = scc::VA(0x0053E55B, 0x0053EC8A);      // ABasicWeapon vtable +0x6F0
+const DWORD FN_Capacity = scc::VA(0x0053D98D, 0x0053E0BC);
+const DWORD FN_Unlimited = scc::VA(0x0053CEBF, 0x0053D5EE);
+const DWORD RET_ReloadDone = scc::VA(0x0053F1B7, 0x0053F8E6);    // after `call [eax+0x6E8]` in reload finished
+const DWORD VT_BasicWeapon = scc::VA(0x00FAD7FC, 0x00FAD834);
 constexpr DWORD SLOT_ReloadAmount = 0x6E8;
 constexpr DWORD SLOT_Spare = 0x6FC;
-constexpr DWORD G_NetSession = 0x0142DFC4;      // != 0: networked lockstep session
+const DWORD G_NetSession = scc::VA(0x0142DFC4, 0x0142F084);      // != 0: networked lockstep session
 
 constexpr DWORD W_Owner = 0x7C;
 constexpr DWORD W_Mag = 0x82C;
@@ -100,8 +104,24 @@ const Sig kSigs[] = {
      "Unlimited"},
     {FN_Capacity, "55 8B EC 51", "Capacity"},
     // reload finished: call ReloadAmount, then magazine += result
-    {0x0053F1AF, "8B CE FF 90 E8 06 00 00 8D 8E 2C 08 00 00 01 01", "reload-finished call"},
+    {scc::VA(0x0053F1AF, 0x0053F8DE), "8B CE FF 90 E8 06 00 00 8D 8E 2C 08 00 00 01 01", "reload-finished call"},
 };
+// (The Ubisoft Connect bytes are the same as retail at every one of these: all five moved by +0x72F.)
+
+// scc::InstallLevelGen() only knows the retail site. Same hook on either build: LoadMap's call
+// 0x7A186A -> 0x795364 (retail) / 0x7A1D92 -> 0x7955A6 (Ubisoft Connect), same shared counter and stub.
+bool InstallLevelGenAnyBuild() {
+    if (scc::GameBuild() == scc::BUILD_RETAIL) return scc::InstallLevelGen();
+    DWORD site = scc::VA(0x007A186A, 0x007A1D92), orig = scc::VA(0x00795364, 0x007955A6);
+    scc::LevelShared* s = scc::LevelBlock();
+    if (!s || !site) return false;
+    if (s->hooked) return true;
+    scc::PatchLock lock;
+    if (s->hooked) return true;
+    int r = scc::ChainCall5(site, orig, reinterpret_cast<void*>(&scc::LevelLoadStub), &scc::g_levelNext);
+    if (r > 0) s->hooked = 1;
+    return r > 0;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Config / log
@@ -460,6 +480,9 @@ bool WriteJump(DWORD at, void* to) {
 }
 
 bool Install() {
+    int build = scc::GameBuild();
+    Log("Game build: %s", scc::BuildName(build));
+    if (build == scc::BUILD_UNKNOWN) return false;
     bool ok = true;
     for (const Sig& s : kSigs)
         if (!CheckBytes(s.va, s.hex)) {
@@ -513,7 +536,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         Log("Unsupported game build; nothing was changed");
         return TRUE;
     }
-    if (!scc::InstallLevelGen()) Log("Map load counter not hooked; pouches reset on LevelInfo or level time only");
+    if (!InstallLevelGenAnyBuild()) Log("Map load counter not hooked; pouches reset on LevelInfo or level time only");
     Log("Hooks installed (ReloadAmount %08lX, CanReload %08lX)", FN_ReloadAmount, FN_CanReload);
     return TRUE;
 }
