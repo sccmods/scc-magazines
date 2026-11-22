@@ -180,6 +180,8 @@ inline int& I32(BYTE* p, DWORD off) { return *reinterpret_cast<int*>(p + off); }
 inline DWORD& U32(BYTE* p, DWORD off) { return *reinterpret_cast<DWORD*>(p + off); }
 inline BYTE* PTR(BYTE* p, DWORD off) { return reinterpret_cast<BYTE*>(U32(p, off)); }
 
+#include "PistolAmmo.h"  // [Magazines] LimitedPistolAmmo
+
 using IntFn = int(__fastcall*)(BYTE* self, void*);
 const IntFn Capacity = reinterpret_cast<IntFn>(FN_Capacity);
 const IntFn Unlimited = reinterpret_cast<IntFn>(FN_Unlimited);
@@ -532,6 +534,12 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     }
     Log("ConvictionMagazines 1 loaded: Mode=%s RefuseUselessReload=%d Coop=%d LiveReload=%d", ModeName(g_cfg.mode),
         g_cfg.refuseUseless, g_cfg.coop, g_cfg.liveReload);
+    // LimitedPistolAmmo: start-up only (the game reads WeaponTuning.ini once, before WinMain is far).
+    pistolammo::g_want = GetPrivateProfileIntA("Magazines", "LimitedPistolAmmo", 1, g_ini) != 0;
+    if (pistolammo::g_want && scc::GameBuild() != scc::BUILD_UNKNOWN)
+        Log(pistolammo::Install() ? "LimitedPistolAmmo: hook installed on FConfigFile::Read" : "LimitedPistolAmmo: not installed");
+    else
+        Log("LimitedPistolAmmo=0: pistols keep unlimited ammo");
     if (!Install()) {
         Log("Unsupported game build; nothing was changed");
         return TRUE;
