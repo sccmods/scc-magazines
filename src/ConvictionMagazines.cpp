@@ -153,7 +153,7 @@ void LoadConfig() {
     if (_stricmp(s, "Off") == 0 || strcmp(s, "0") == 0) g_cfg.mode = Mode::Off;
     else if (_stricmp(s, "Keep") == 0 || strcmp(s, "2") == 0) g_cfg.mode = Mode::Keep;
     else g_cfg.mode = Mode::Discard;
-    g_cfg.refuseUseless = GetPrivateProfileIntA("Magazines", "RefuseUselessReload", 1, g_ini) != 0;
+    g_cfg.refuseUseless = GetPrivateProfileIntA("Magazines", "RefuseUselessReload", 0, g_ini) != 0;
     g_cfg.coop = GetPrivateProfileIntA("Magazines", "Coop", 0, g_ini) != 0;
     g_cfg.log = GetPrivateProfileIntA("Magazines", "Log", 1, g_ini) != 0;
     g_cfg.liveReload = GetPrivateProfileIntA("Magazines", "LiveReload", 1, g_ini) != 0;
