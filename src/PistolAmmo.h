@@ -120,11 +120,13 @@ const GameCheck kCheckRetail = {0x0043EFCC, 0x0043F0B1, 0x0043EBEC, 0x0043EC94, 
                                 "8D 7E 04 50 8B CF E8 17 F1 FF FF", "E8 17 FB FF FF", "A3 E0 0F 3A 01"};
 const GameCheck kCheckUbi = {0x0043F86F, 0x0043F954, 0x0043F48F, 0x0043F537, 0x0043F2FD, 0x00445E0C,
                              "8D 7E 04 50 8B CF E8 C1 F3 FF FF", "E8 36 FB FF FF", "A3 A0 20 3A 01"};
+const GameCheck kSteam = {scc::VA(0, 0x0043F86F), scc::VA(0, 0x0043F954), scc::VA(0, 0x0043F48F), scc::VA(0, 0x0043F537), scc::VA(0, 0x0043F2FD), scc::VA(0, 0x00445E0C),
+                             "8D 7E 04 50 8B CF E8 C1 F3 FF FF", "E8 36 FB FF FF", "A3 A0 20 3A 01"};
 
 inline bool CheckGame() {
     int build = scc::GameBuild();
     if (!build) return false;
-    const GameCheck& k = build == scc::BUILD_RETAIL ? kCheckRetail : kCheckUbi;
+    const GameCheck& k = build == scc::BUILD_RETAIL ? kCheckRetail : build == scc::BUILD_STEAM ? kSteam : kCheckUbi;
     const DWORD* vt = reinterpret_cast<const DWORD*>(VT_ConfigCacheIni);
     __try {
         if (vt[VF_GetSectionPrivate / 4] != k.getSection || vt[VF_SetString / 4] != k.setString) return false;
